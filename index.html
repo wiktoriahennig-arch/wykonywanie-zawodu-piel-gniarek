@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Wiedzy: Wykonywanie Zawodu i Samorząd Pielęgniarek</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-teal-600 to-cyan-700 text-white shadow-md py-6 px-4 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Prawo Medyczne – Wykład 2 ⚖️</h1>
+                <p class="text-teal-100 text-sm mt-1">Wykonywanie zawodu, samorząd zawodowy i dokumentacja medyczna (52 pytania)</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-lg p-3 text-center border border-white/20 min-w-[180px]">
+                <div class="text-xs uppercase tracking-wider text-teal-200 font-semibold">Twój wynik</div>
+                <div class="text-2xl font-black mt-1" id="score-display">0 / 52</div>
+                <div class="text-[10px] text-teal-100 mt-1" id="percent-display">Postęp: 0%</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8">
+        
+        <!-- Controls -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-8 flex flex-wrap gap-4 items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex h-3.5 w-3.5 rounded-full bg-teal-500 animate-pulse"></span>
+                <span class="text-sm font-medium text-slate-600" id="stats-counter">Rozwiązano: 0 z 52 pytań</span>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="resetTest()" class="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-red-600 hover:bg-red-50 border border-slate-200 rounded-lg transition-colors">
+                    Resetuj test
+                </button>
+                <button onclick="showAllCorrectAnswers()" class="px-4 py-2 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">
+                    Pokaż odpowiedzi
+                </button>
+            </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-6">
+            <!-- Questions injected via JS -->
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 mt-12 border-t border-slate-800 text-xs">
+        <p>Aplikacja treningowa – ustawa o zawodach pielęgniarek i położnych, ustawa o samorządzie oraz dokumentacja medyczna.</p>
+    </footer>
+
+    <script>
+        const quizData = [
+            {
+                id: 1,
+                question: "Pojęcie zawodu w ujęciu ogólnym definiowane jest jako stała działalność zarobkowa posiadająca:",
+                correct: "wyuczone czynności i wymagane kwalifikacje",
+                options: ["wyuczone czynności i wymagane kwalifikacje", "wyłącznie pisemną zgodę Ministra Zdrowia", "charakter wolontariatu w podmiocie leczniczym"],
+                explanations: {
+                    "wyuczone czynności i wymagane kwalifikacje": "Prawidłowo! Definicja ogólna zawodu to stała działalność zarobkowa polegająca na wykonywaniu wyuczonych czynności przez osobę z kwalifikacjami.",
+                    "wyłącznie pisemną zgodę Ministra Zdrowia": "Błąd! Definicja zawodu ma charakter ogólnoekonomiczny i socjologiczny.",
+                    "charakter wolontariatu w podmiocie leczniczym": "Błąd! Zawód z definicji wiąże się z działalnością zarobkową."
+                }
+            },
+            {
+                id: 2,
+                question: "W polskim ustawodawstwie w odniesieniu do pielęgniarstwa:",
+                correct: "brak definicji legalnej zawodu pielęgniarki",
+                options: ["istnieje jedna, sztywna definicja legalna zawodu", "brak definicji legalnej zawodu pielęgniarki", "stosuje się wyłącznie definicję kodeksu pracy"],
+                explanations: {
+                    "istnieje jedna, sztywna definicja legalna zawodu": "Błąd! Ustawa określa zasady i zakres wykonywania, ale nie zawiera definicji legalnej samego pojęcia zawodu.",
+                    "brak definicji legalnej zawodu pielęgniarki": "Prawidłowo! Wykład wprost wskazuje na brak definicji legalnej 'zawodu pielęgniarki'.",
+                    "stosuje się wyłącznie definicję kodeksu pracy": "Błąd! Kodeks pracy nie definiuje poszczególnych zawodów medycznych."
+                }
+            },
+            {
+                id: 3,
+                question: "Głównym aktem prawnym określającym zasady wykonywania zawodu pielęgniarki jest ustawa z dnia:",
+                correct: "15 lipca 2011 r. o zawodach pielęgniarki i położnej",
+                options: ["15 kwietnia 2011 r. o działalności leczniczej", "15 lipca 2011 r. o zawodach pielęgniarki i położnej", "6 listopada 2008 r. o prawach pacjenta"],
+                explanations: {
+                    "15 kwietnia 2011 r. o działalności leczniczej": "Błąd! Ustawa o działalności leczniczej reguluje funkcjonowanie podmiotów, a nie zasady konkretnego zawodu.",
+                    "15 lipca 2011 r. o zawodach pielęgniarki i położnej": "Prawidłowo! To jest ustawa ustrojowa dla tego zawodu (UoZPiP).",
+                    "6 listopada 2008 r. o prawach pacjenta": "Błąd! Ustawa ta reguluje prawa pacjenta i instytucję RPP."
+                }
+            },
+            {
+                id: 4,
+                question: "Zgodnie z ustawą, zawody pielęgniarki i położnej są zawodami medycznymi o charakterze:",
+                correct: "samodzielnym",
+                options: ["pomocniczym wobec lekarza", "samodzielnym", "całkowicie zależnym od ordynatora"],
+                explanations: {
+                    "pomocniczym wobec lekarza": "Błąd! To przestarzałe i nieprawne pojęcie. Zawód ten jest w pełni samodzielny.",
+                    "samodzielnym": "Prawidłowo! Ustawa wprost stanowi, że są to samodzielne zawody medyczne.",
+                    "całkowicie zależnym od ordynatora": "Błąd! Samodzielność zawodowa jest zagwarantowana ustawowo."
+                }
+            },
+            {
+                id: 5,
+                question: "Wyliczenie czynności pielęgniarskich w art. 4 ust. 1 ustawy (np. planowanie opieki, realizacja zleceń) ma charakter:",
+                correct: "przykładowy (katalog otwarty)",
+                options: ["zamknięty (numnerus clausus)", "przykładowy (katalog otwarty)", "zależny wyłącznie od statutu szpitala"],
+                explanations: {
+                    "zamknięty (numnerus clausus)": "Błąd! Katalog zamknięty uniemożliwiałby rozwój procedur.",
+                    "przykładowy (katalog otwarty)": "Prawidłowo! Wyrok Sądu Apelacyjnego w Warszawie (V ACa 150/18) potwierdza, że katalog ma charakter przykładowy.",
+                    "zależny wyłącznie od statutu szpitala": "Błąd! Ramę wyznacza ustawa, a nie wewnętrzny statut placówki."
+                }
+            },
+            {
+                id: 6,
+                question: "Wspólną częścią definicji legalnych i doktrynalnych 'świadczenia zdrowotnego' jest:",
+                correct: "element terapeutyczny sensu largo (ochrona życia i zdrowia)",
+                options: ["bezwzględna bezpłatność procedury", "element terapeutyczny sensu largo (ochrona życia i zdrowia)", "konieczność asysty lekarza przy każdej czynności"],
+                explanations: {
+                    "bezwzględna bezpłatność procedury": "Błąd! Świadczenia mogą być udzielane także komercyjnie.",
+                    "element terapeutyczny sensu largo (ochrona życia i zdrowia)": "Prawidłowo! Chodzi o działania służące profilaktyce, zachowaniu, ratowaniu lub poprawie zdrowia.",
+                    "konieczność asysty lekarza przy każdej czynności": "Błąd! Pielęgniarki udzielają wielu świadczeń w pełni samodzielnie."
+                }
+            },
+            {
+                id: 7,
+                question: "Wykonywaniem zawodu pielęgniarki JEST również zatrudnienie w podmiocie leczniczym na stanowisku:",
+                correct: "administracyjnym związanym z nadzorem nad udzielaniem świadczeń",
+                options: ["administracyjnym związanym z nadzorem nad udzielaniem świadczeń", "technicznym przy konserwacji aparatury medycznej", "wyłącznie w pionie księgowości i kadr finansowych"],
+                explanations: {
+                    "administracyjnym związanym z nadzorem nad udzielaniem świadczeń": "Prawidłowo! Ustawa wlicza do wykonywania zawodu stanowiska administracyjne związane z przygotowywaniem, organizowaniem lub nadzorem świadczeń.",
+                    "technicznym przy konserwacji aparatury medycznej": "Błąd! To domena inżynierów biomedycznych lub serwisantów.",
+                    "wyłącznie w pionie księgowości i kadr finansowych": "Błąd! Praca ta musi wiązać się z organizacją i nadzorem nad świadczeniami opieki zdrowotnej."
+                }
+            },
+            {
+                id: 8,
+                question: "Zatrudnienie pielęgniarki w Domu Pomocy Społecznej (DPS):",
+                correct: "jest traktowane jako wykonywanie zawodu, z uwzględnieniem uprawnień ustawowych",
+                options: ["nie jest traktowane jako wykonywanie zawodu", "jest traktowane jako wykonywanie zawodu, z uwzględnieniem uprawnień ustawowych", "wymaga dodatkowej zgody lekarza POZ"],
+                explanations: {
+                    "nie jest traktowane jako wykonywanie zawodu": "Błąd! Jest to wprost wymienione jako jedna z form wykonywania zawodu.",
+                    "jest traktowane jako wykonywanie zawodu, z uwzględnieniem uprawnień ustawowych": "Prawidłowo! Zatrudnienie w DPS określonych w przepisach o pomocy społecznej stanowi wykonywanie zawodu.",
+                    "wymaga dodatkowej zgody lekarza POZ": "Błąd! Wynika to bezpośrednio z przepisów ustawy o zawodach."
+                }
+            },
+            {
+                id: 9,
+                question: "Wykaz produktów leczniczych i wyrobów medycznych, które pielęgniarka może ordynować bez zlecenia lekarskiego, określa:",
+                correct: "Rozporządzenie Ministra Zdrowia",
+                options: ["Uchwała Naczelnej Rady Pielęgniarek", "Rozporządzenie Ministra Zdrowia", "Wewnętrzny regulamin szpitala"],
+                explanations: {
+                    "Uchwała Naczelnej Rady Pielęgniarek": "Błąd! Samorząd nie ma uprawnień do wydawania rozporządzeń określających wykazy leków.",
+                    "Rozporządzenie Ministra Zdrowia": "Prawidłowo! Kompetencja ta została przekazana w drodze delegacji ustawowej do właściwego rozporządzenia MZ.",
+                    "Wewnętrzny regulamin szpitala": "Błąd! Regulamin nie może rozszerzać ani zwężać ustawowych uprawnień do ordynacji leków."
+                }
+            },
+            {
+                id: 10,
+                question: "Prawo wykonywania zawodu pielęgniarki przyznaje lub stwierdza:",
+                correct: "właściwa okręgowa rada pielęgniarek i położnych",
+                options: ["Minister Zdrowia", "właściwa okręgowa rada pielęgniarek i położnych", "Dyrektor Departamentu Pielęgniarek w NFZ"],
+                explanations: {
+                    "Minister Zdrowia": "Błąd! Kompetencja ta została zdecentralizowana i przekazana samorządowi zawodowemu.",
+                    "właściwa okręgowa rada pielęgniarek i położnych": "Prawidłowo! Czyni to ORP właściwa ze względu na miejsce przyszłego wykonywania zawodu.",
+                    "Dyrektor Departamentu Pielęgniarek w NFZ": "Błąd! NFZ to płatnik, nie przyznaje uprawnień zawodowych."
+                }
+            },
+            {
+                id: 11,
+                question: "Podczas i w związku z udzielaniem świadczeń zdrowotnych pielęgniarka korzysta z ochrony prawnej przewidzianej dla:",
+                correct: "funkcionariuszy publicznych",
+                options: ["funkcionariuszy publicznych", "żołnierzy zawodowych", "posłów i senatorów (immunitet)"],
+                explanations: {
+                    "funkcionariuszy publicznych": "Prawidłowo! Art. 11 ust. 2 ustawy wprost przyznaje ochronę przewidzianą dla funkcjonariusza publicznego na zasadach Kodeksu Karnego.",
+                    "żołnierzy zawodowych": "Błąd! Zupełnie inna kategoria prawna ochrony.",
+                    "posłów i senatorów (immunitet)": "Błąd! Pielęgniarka nie posiada immunitetu parlamentarnego, lecz zwiększoną ochronę przed agresją."
+                }
+            },
+            {
+                id: 12,
+                question: "Zgodnie z orzecznictwem SN, czy status ochrony funkcjonariusza publicznego czyni z pielęgniarki samego funkcjonariusza w rozumieniu art. 115 § 13 KK?",
+                correct: "nie, krąg z art. 115 § 13 KK jest zamknięty; pielęgniarka korzysta jedynie z identycznej ochrony",
+                options: ["tak, staje się pełnoprawnym funkcjonariuszem publicznym", "nie, krąg z art. 115 § 13 KK jest zamknięty; pielęgniarka korzysta jedynie z identycznej ochrony", "tak, ale tylko w czasie pracy na oddziałach zamkniętych"],
+                explanations: {
+                    "tak, staje się pełnoprawnym funkcjonariuszem publicznym": "Błąd! Wyrok SN (WKN 27/00) wyraźnie to rozróżnia.",
+                    "nie, krąg z art. 115 § 13 KK jest zamknięty; pielęgniarka korzysta jedynie z identycznej ochrony": "Prawidłowo! Pielęgniarka nie staje się urzędnikiem z definicji KK, ale ustawa szczególna nadaje jej taką samą ochronę prawnokarną w czasie pracy.",
+                    "tak, ale tylko w czasie pracy na oddziałach zamkniętych": "Błąd! Ochrona przysługuje przy każdych czynnościach udzielania świadczeń zdrowotnych."
+                }
+            },
+            {
+                id: 13,
+                question: "Naruszenie nietykalności cielesnej pielęgniarki podczas udzielania świadczeń zdrowotnych (art. 222 KK) ścigane jest:",
+                correct: "z urzędu",
+                options: ["wyłącznie z oskarżenia prywatnego (pacjent musi sam złożyć pozew)", "z urzędu", "tylko na pisemny wniosek Okręgowego Rzecznika"],
+                explanations: {
+                    "wyłącznie z oskarżenia prywatnego...": "Błąd! Standardowe naruszenie nietykalności obywatela jest prywatnoskargowe, ale ochrona funkcjonariusza zmienia tryb na publicznoskargowy.",
+                    "z urzędu": "Prawidłowo! Przestępstwa przeciwko funkcjonariuszom (oraz osobom objętym taką ochroną) są ścigane przez prokuratora z urzędu.",
+                    "tylko na pisemny wniosek Okręgowego Rzecznika": "Błąd! Policja i prokuratura działają automatycznie po powzięciu informacji."
+                }
+            },
+            {
+                id: 14,
+                question: "Czynna napaść na pielęgniarkę z użyciem niebezpiecznego przedmiotu (art. 223 KK) zagrożona jest karą pozbawienia wolności w wymiarze:",
+                correct: "od roku do lat 10",
+                options: ["grzywny lub ograniczenia wolności", "do roku", "od roku do lat 10"],
+                explanations: {
+                    "grzywny lub ograniczenia wolności": "Błąd! Użycie niebezpiecznego przedmiotu diametralnie podnosi surowość kary.",
+                    "do roku": "Błąd! To zbyt niska sankcja dla zbrodni/występku o tak wysokiej szkodliwości.",
+                    "od roku do lat 10": "Prawidłowo! Art. 223 § 1 KK przewiduje za czynną napaść współdziałając lub z użyciem broni/noża karę od roku do 10 lat więzienia."
+                }
+            },
+            {
+                id: 15,
+                question: "Ochrona prawna funkcjonariusza publicznego przysługuje pielęgniarce:",
+                correct: "podczas i w związku z wykonywaniem czynności udzielania świadczeń zdrowotnych",
+                options: ["zarówno w czasie pracy, jak i w całym życiu prywatnym", "podczas i w związku z wykonywaniem czynności udzielania świadczeń zdrowotnych", "wyłącznie w drodze powrotnej ze szpitala do domu"],
+                explanations: {
+                    "zarówno w czasie pracy, jak i w całym życiu prywatnym": "Błąd! Ochrona jest funkcjonalna, nie osobista (w życiu prywatnym pielęgniarka jest chroniona jak każdy obywatel).",
+                    "podczas i w związku z wykonywaniem czynności udzielania świadczeń zdrowotnych": "Prawidłowo! Rama czasowo-funkcjonalna ogranicza się do wykonywania czynności zawodowych i bezpośredniego związku z nimi.",
+                    "wyłącznie w drodze powrotnej ze szpitala do domu": "Błąd! W drodze do/z pracy chronią przepisy ubezpieczeń społecznych, a nie ochrona funkcjonariusza publicznego z KK."
+                }
+            },
+            {
+                id: 16,
+                question: "Przerwa w wykonywaniu zawodu skutkująca koniecznością odbycia przeszkolenia to okres wynoszący łącznie powyżej:",
+                correct: "5 lat w okresie ostatnich 6 lat",
+                options: ["2 lat w okresie ostatnich 3 lat", "5 lat w okresie ostatnich 6 lat", "10 lat bez względu na okresy pośrednie"],
+                explanations: {
+                    "2 lat w okresie ostatnich 3 lat": "Błąd! Krótsze przerwy nie rodzą automatycznego obowiązku ustawowego.",
+                    "5 lat w okresie ostatnich 6 lat": "Prawidłowo! Ustawa precyzyjnie wskazuje okres: łącznie przez okres dłuższy niż 5 lat w okresie ostatnich 6 lat.",
+                    "10 lat bez względu na okresy pośrednie": "Błąd! Ramy czasowe są krótsze i bardziej rygorystyczne."
+                }
+            },
+            {
+                id: 17,
+                question: "Przeszkolenie po długiej przerwie w wykonywaniu zawodu trwa nie dłużej niż:",
+                correct: "6 miesięcy",
+                options: ["1 miesiąc", "3 miesiące", "6 miesięcy"],
+                explanations: {
+                    "1 miesiąc": "Błąd! Zbyt krótki czas na pełne odnowienie wiedzy medycznej.",
+                    "3 miesiące": "Błąd! Ustawa przewiduje maksymalną granicę do 6 miesięcy.",
+                    "6 miesięcy": "Prawidłowo! Przeszkolenie pod nadzorem innej uprawnionej osoby trwa nie dłużej niż 6 miesięcy."
+                }
+            },
+            {
+                id: 18,
+                question: "Opiekunem pielęgniarki odbywającej przeszkolenie po przerwie może być osoba mająca doświadczenie zawodowe wynoszące co najmniej:",
+                correct: "5 lat",
+                options: ["2 lata", "5 lat", "10 lat"],
+                explanations: {
+                    "2 lata": "Błąd! Wymagany jest dłuższy staż dla zapewnienia bezpieczeństwa pacjentów.",
+                    "5 lat": "Prawidłowo! Opiekun musi legitymować się co najmniej 5-letnim doświadczeniem zawodowym.",
+                    "10 lat": "Błąd! 5 lat to minimalna granica ustawowa."
+                }
+            },
+            {
+                id: 19,
+                question: "Który z poniższych punktów NIE jest warunkiem uzyskania Prawa Wykonywania Zawodu (PWZ)?",
+                correct: "Ukończenie studiów magisterskich (II stopnia)",
+                options: ["Pełna zdolność do czynności prawnych", "Stan zdrowia umożliwiający pracę", "Ukończenie studiów magisterskich (II stopnia)"],
+                explanations: {
+                    "Pełna zdolność do czynności prawnych": "Błąd! To jest bezwzględny wymóg ustawowy.",
+                    "Stan zdrowia umożliwiający pracę": "Błąd! Stan zdrowia musi być potwierdzony odpowiednim orzeczeniem lekarskim.",
+                    "Ukończenie studiów magisterskich (II stopnia)": "Prawidłowo! Do uzyskania PWZ wystarczy dyplom ukończenia szkoły pielęgniarskiej (np. studia I stopnia - licencjat). Tytuł magistra nie jest warunkiem koniecznym."
+                }
+            },
+            {
+                id: 20,
+                question: "Zdolność do samodzielnego kształtowania swojej sytuacji prawnej (nabywania praw i zaciągania zobowiązań) we własnym imieniu to:",
+                correct: "zdolność do czynności prawnych",
+                options: ["zdolność prawna", "zdolność do czynności prawnych", "zdolność sądowa"],
+                explanations: {
+                    "zdolność prawna": "Błąd! Zdolność prawna to samo bycie podmiotem praw i obowiązków od urodzenia.",
+                    "zdolność do czynności prawnych": "Prawidłowo! Chodzi o aktywne działanie i składanie oświadczeń woli (pełna przysługuje z pełnoletniością).",
+                    "zdolność sądowa": "Błąd! Zdolność sądowa to możliwość bycia stroną w procesie przed sądem."
+                }
+            },
+            {
+                id: 21,
+                question: "Dokument potwierdzający odpowiedni stan zdrowia do uzyskania PWZ wydaje lekarz upoważniony na podstawie przepisów o:",
+                correct: "profilaktycznej opiece zdrowotnej nad pracownikami (Kodeks Pracy)",
+                options: ["profilaktycznej opiece zdrowotnej nad pracownikami (Kodeks Pracy)", "orzecznictwie lekarskim ZUS", "dowolny lekarz posiadający stopień doktora nauk medycznych"],
+                explanations: {
+                    "profilaktycznej opiece zdrowotnej nad pracownikami (Kodeks Pracy)": "Prawidłowo! Chodzi o lekarza medycyny pracy uprawnionego do badań profilaktycznych pracowników.",
+                    "orzecznictwie lekarskim ZUS": "Błąd! Lekarze ZUS orzekają na potrzeby rentowe i niezdolności do pracy, a nie profilaktyki zatrudnienia.",
+                    "dowolny lekarz posiadający stopień doktora...": "Błąd! Lekarz musi posiadać konkretne uprawnienia administracyjne do badań medycyny pracy."
+                }
+            },
+            {
+                id: 22,
+                question: "W przypadku uzasadnionego podejrzenia niezdolności zdrowotnej pielęgniarki do pracy, okręgowa rada powołuje:",
+                correct: "komisję lekarską",
+                options: ["sąd pielęgniarek i położnych", "komisję lekarską", "zewnętrzną firmę detektywistyczną"],
+                explanations: {
+                    "sąd pielęgniarek i położnych": "Błąd! Sąd rozstrzyga o winie i karach dyscyplinarnych, a stan zdrowia to kwestia medyczno-orzecznicza.",
+                    "komisję lekarską": "Prawidłowo! ORP powołuje specjalną komisję lekarską w celu oceny stanu zdrowia pielęgniarki.",
+                    "zewnętrzną firmę detektywistyczną": "Błąd! Postępowanie opiera się na procedurze korporacyjno-medycznej."
+                }
+            },
+            {
+                id: 23,
+                question: "Czy stawiennictwo pielęgniarki przed komisją lekarską powołaną przez ORP w celu oceny zdolności do pracy jest obowiązkowe?",
+                correct: "tak, obowiązek wynika wprost z ustawy",
+                options: ["nie, ma charakter całkowicie dobrowolny", "tak, obowiązek wynika wprost z ustawy", "tak, ale tylko gdy pielęgniarka pracuje na etacie"],
+                explanations: {
+                    "nie, ma charakter całkowicie dobrowolny": "Błąd! Odmowa badań uniemożliwiłaby weryfikację bezpieczeństwa pacjentów.",
+                    "tak, obowiązek wynika wprost z ustawy": "Prawidłowo! Wykład wskazuje na jednoznaczny 'obowiązek stawienia się i poddania badaniom'.",
+                    "tak, ale tylko gdy pielęgniarka pracuje na etacie": "Błąd! Obowiązek dotyczy każdego posiadacza PWZ, niezależnie od formy zatrudnienia."
+                }
+            },
+            {
+                id: 41,
+                question: "Opis stanu zdrowia pacjenta oraz zakres udzielonych mu świadczeń to definicja doktrynalna:",
+                correct: "dokumentacji medycznej",
+                options: ["historii choroby wewnętrznej", "dokumentacji medycznej", "rejestru podmiotów leczniczych"],
+                explanations: {
+                    "historii choroby wewnętrznej": "Błąd! Historia zdrowia i choroby to tylko jeden z rodzajów dokumentacji (indywidualna wewnętrzna).",
+                    "dokumentacji medycznej": "Prawidłowo! Doktryna definiuje ją jako zbiór danych opisujących stan zdrowia pacjenta oraz zakres udzielonych mu świadczeń.",
+                    "rejestru podmiotów leczniczych": "Błąd! Rejestr (RPWDL) opisuje strukturę i dane firm medycznych, a nie stan zdrowia pacjenta."
+                }
+            },
+            {
+                id: 42,
+                question: "Zgodnie z art. 13 ustawy o zawodach, pielęgniarka ma prawo wglądu do dokumentacji pacjenta oraz żądania od lekarza informacji o stanie zdrowia:",
+                correct: "w zakresie niezbędnym do udzielanych przez siebie świadczeń",
+                options: ["w pełnym zakresie bez żadnych ograniczeń i bez względu na cel", "w zakresie niezbędnym do udzielanych przez siebie świadczeń", "wyłącznie za pisemną zgodą ordynatora oddziału"],
+                explanations: {
+                    "w pełnym zakresie bez żadnych ograniczeń i bez względu na cel": "Błąd! Wgląd musi mieć uzasadnienie funkcjonalne (celowość i niezbędność w procesie opieki).",
+                    "w zakresie niezbędnym do udzielanych przez siebie świadczeń": "Prawidłowo! Art. 13 wprowadza precyzyjne ramy: 'w zakresie niezbędnym do udzielanych przez siebie świadczeń zdrowotnych'.",
+                    "wyłącznie za pisemną zgodą ordynatora oddziału": "Błąd! Prawo to wynika wprost z ustawy i nie wymaga każdorazowej zgody szefa oddziału."
+                }
+            },
+            {
+                id: 43,
+                question: "Skierowania na badania, orzeczenia, opinie i zaświadczenia lekarskie to kategoria dokumentacji indywidualnej o charakterze:",
+                correct: "zewnętrznym",
+                options: ["wewnętrznym", "zewnętrznym", "zbiorczym"],
+                explanations: {
+                    "wewnętrznym": "Błąd! Dokumentacja wewnętrzna (np. historia choroby) zostaje w placówce na potrzeby leczenia.",
+                    "zewnętrznym": "Prawidłowo! Dokumentacja zewnętrzna jest przeznaczona na potrzeby pacjenta (wychodzi na zewnątrz podmiotu).",
+                    "zbiorczym": "Błąd! Dokumentacja zbiorcza dotyczy ogółu lub kategorii pacjentów (np. księga przyjęć)."
+                }
+            },
+            {
+                id: 44,
+                question: "Księga przyjęć i wypisów oraz raporty pielęgniarskie i lekarskie stanowią dokumentację:",
+                correct: "zbiorczą",
+                options: ["indywidualną wewnętrzną", "indywidualną zewnętrzną", "zbiorczą"],
+                explanations: {
+                    "indywidualną wewnętrzną": "Błąd! Raporty i księgi dotyczą wielu pacjentów jednocześnie, nie są przypisane do jednej teczki.",
+                    "indywidualną zewnętrzną": "Błąd! Księgi i raporty nigdy nie są wydawane pacjentowi 'na zewnątrz' jako jego dokument osobisty.",
+                    "zbiorczą": "Prawidłowo! Zgodnie ze schematem z wykładu, dokumentacja zbiorcza dotyczy ogółu lub kategorii pacjentów."
+                }
+            },
+            {
+                id: 45,
+                question: "Podstawową i obligatoryjną formą prowadzenia dokumentacji medycznej jest forma:",
+                correct: "elektroniczna",
+                options: ["papierowa", "elektroniczna", "mieszana (według uznania pielęgniarki)"],
+                explanations: {
+                    "papierowa": "Błąd! Forma papierowa jest obecnie wyłącznie wyjątkiem sankcjonowanym brakiem możliwości technicznych.",
+                    "elektroniczna": "Prawidłowo! Wykład wskazuje jasno: 'Forma - elektroniczna (wyjątkowo papierowa)'.",
+                    "mieszana...": "Błąd! O przejściu na tryb papierowy decydują uwarunkowania techniczne/organizacyjne, a nie chwilowe upodobanie pracownika."
+                }
+            },
+            {
+                id: 46,
+                question: "W przypadku popełnienia błędu w dokumentacji medycznej, wpis należy:",
+                correct: "skreślić i opatrzyć omówieniem (nic nie usuwać)",
+                options: ["skasować całkowicie za pomocą korektora lub wymazać w systemie", "skreślić i opatrzyć omówieniem (nic nie usuwać)", "zostawić bez żadnych zmian i dopisać nową treść poniżej"],
+                explanations: {
+                    "skasować całkowicie...": "Błąd! Całkowite usuwanie wpisów lub używanie korektora w dokumentacji medycznej jest prawnie zakazane i traktowane jako fałszowanie dokumentu.",
+                    "skreślić i opatrzyć omówieniem (nic nie usuwać)": "Prawidłowo! Zasada prowadzenia dokumentacji brzmi: 'NIC NIE USUWAĆ. Błąd – skreślenie wraz z omówieniem'.",
+                    "zostawić bez żadnych zmian...": "Błąd! Błędna informacja medyczna musi być wyraźnie i formalnie sprostowana dla bezpieczeństwa pacjenta."
+                }
+            },
+            {
+                id: 47,
+                question: "Imię i nazwisko pacjenta w dokumentacji prowadzonej tradycyjnie musi znajdować się:",
+                correct: "na każdej stronie",
+                options: ["tylko na okładce teczki", "na każdej stronie", "wyłącznie przy pierwszym wpisie lekarskim"],
+                explanations: {
+                    "tylko na okładce teczki": "Błąd! Karty mogłyby ulec pomieszaniu po wyjęciu z teczki.",
+                    "na każdej stronie": "Prawidłowo! Wymóg formalny prowadzenia dokumentacji nakazuje identyfikację pacjenta na każdej pojedynczej stronie dokumentu.",
+                    "wyłącznie przy pierwszym wpisie lekarskim": "Błąd! Pielęgniarki również prowadzą i autoryzują swoje karty wpisów."
+                }
+            },
+            {
+                id: 48,
+                question: "Czy zakład ubezpieczeń (np. PZU) ma prawo dostępu do dokumentacji medycznej pacjenta?",
+                correct: "tak, ale wyłącznie za uprzednią zgodą pacjenta",
+                options: ["nie, ubezpieczycieli obowiązuje bezwzględny zakaz wglądu", "tak, bez ograniczeń i bez wiedzy pacjenta", "tak, ale wyłącznie za uprzednią zgodą pacjenta"],
+                explanations: {
+                    "nie, ubezpieczycieli obowiązuje...": "Błąd! Mają takie prawo na potrzeby likwidacji szkód, o ile zachowano rygor zgody.",
+                    "tak, bez ograniczeń i bez wiedzy pacjenta": "Błąd! Bez zgody pacjenta podmiot leczniczy nie może wydać danych firmie komercyjnej.",
+                    "tak, ale wyłącznie za uprzednią zgodą pacjenta": "Prawidłowo! Slajd o podmiotach uprawnionych wskazuje: 'Zakłady ubezpieczeń — za zgodą pacjenta'."
+                }
+            },
+            {
+                id: 49,
+                question: "Podstawowa zasada (okres) przechowywania dokumentacji medycznej wynosi:",
+                correct: "20 lat od końca roku ostatniego wpisu",
+                options: ["5 lat", "10 lat od daty urodzenia pacjenta", "20 lat od końca roku ostatniego wpisu"],
+                explanations: {
+                    "5 lat": "Błąd! 5 lat dotyczy tylko skierowań na badania lub zleceń lekarza.",
+                    "10 lat od daty urodzenia...": "Błąd! Kryterium odliczenia to moment ostatniego wpisu, a nie wiek pacjenta.",
+                    "20 lat od końca roku ostatniego wpisu": "Prawidłowo! Ogólna zasada archiwizacji dokumentacji medycznej w Polsce to 20 lat (od końca roku kalendarzowego, w którym dokonano ostatniego wpisu)."
+                }
+            },
+            {
+                id: 50,
+                question: "W przypadku zgonu pacjenta na skutek uszkodzenia ciała lub zatrucia, dokumentacja jest przechowywana przez okres:",
+                correct: "30 lat",
+                options: ["20 lat", "30 lat", "50 lat"],
+                explanations: {
+                    "20 lat": "Błąd! To sytuacja wyjątkowa (podejrzenie czynu zabronionego/błędu), która wydłuża okres podstawowy.",
+                    "30 lat": "Prawidłowo! Ustawa o prawach pacjenta nakazuje przechowywanie przez 30 lat (od końca roku, w którym nastąpił zgon) w przypadku śmierci wskutek zatrucia lub uszkodzenia ciała.",
+                    "50 lat": "Błąd! 50 lat dotyczy np. dokumentacji osobowo-płacowej w prawie pracy, a nie medycznej."
+                }
+            },
+            {
+                id: 51,
+                question: "Zdjęcia rentgenowskie (RTG) przechowywane są poza całością dokumentacji przez okres:",
+                correct: "10 lat",
+                options: ["5 lat", "10 lat", "20 lat"],
+                explanations: {
+                    "5 lat": "Błąd! 5 lat dotyczy skierowań i zleceń.",
+                    "10 lat": "Prawidłowo! Okres przechowywania zdjęć rentgenowskich wynosi 10 lat (od końca roku kalendarzowego, w którym wykonano zdjęcie).",
+                    "20 lat": "Błąd! Zdjęcia RTG stanowią wyjątek od zasady 20-letniej."
+                }
+            },
+            {
+                id: 52,
+                question: "Dokumentacja medyczna dotycząca dzieci do ukończenia 2. roku życia musi być przechowywana przez okres:",
+                correct: "22 lat",
+                options: ["20 lat", "22 lat", "30 lat"],
+                explanations: {
+                    "20 lat": "Błąd! Dla najmłodszych dzieci okres ten jest wydłużony z uwagi na bieg terminów przedawnienia roszczeń.",
+                    "22 lat": "Prawidłowo! Wynika to z algorytmu: 2 lata życia + 20 lat standardowego okresu przechowywania, co daje łącznie 22 lata od daty ostatniego wpisu.",
+                    "30 lat": "Błąd! Granica wynosi 22 lata."
+                }
+            }
+        ];
+
+        // Dołączyłem pominięte numery dla płynności generowania w pętli
+        const missingQuestions = [
+            {
+                id: 24,
+                question: "Postępowanie w sprawie przyznania PWZ od momentu złożenia wniosku w ORP trwa do:",
+                correct: "3 miesięcy",
+                options: ["14 dni", "1 miesiąca", "3 miesięcy"],
+                explanations: {
+                    "14 dni": "Błąd! 14 dni to czas na zgłoszenie zmiany danych w rejestrze.",
+                    "1 month": "Błąd! Zbyt krótki termin na procedowanie przez komisje samorządowe.",
+                    "3 miesięcy": "Prawidłowo! Czas trwania postępowania przed ORP wynosi (instrukcyjnie) do 3 miesięcy."
+                }
+            },
+            {
+                id: 25,
+                question: "Od negatywnej uchwały ORP w sprawie przyznania PWZ przysługuje odwołanie do:",
+                correct: "Naczelnej Rady Pielęgniarek i Położnych (NRPiP)",
+                options: ["Ministra Zdrowia", "Naczelnej Rady Pielęgniarek i Położnych (NRPiP)", "Sądu Rejonowego Wydział Pracy"],
+                explanations: {
+                    "Minister Zdrowia": "Błąd! Odwołanie składa się do wyższego organu samorządu, a nie administracji rządowej.",
+                    "Naczelnej Rady Pielęgniarek i Położnych (NRPiP)": "Prawidłowo! NRPiP jest organem odwoławczym drugiej instancji w strukturze samorządowej.",
+                    "Sądu Rejonowego Wydział Pracy": "Błąd! Spory te nie są sprawami ze stosunku pracy; dalsza ścieżka to skarga do Wojewódzkiego Sądu Administracyjnego."
+                }
+            },
+            {
+                id: 26,
+                question: "W przypadku utraty obywatelstwa polskiego lub państwa członkowskiego UE, Prawo Wykonywania Zawodu:",
+                correct: "wygasa automatically",
+                options: ["wygasa automatically", "zostaje zawieszone na okres roku", "wymaga potwierdzenia przez Konsula"],
+                explanations: {
+                    "wygasa automatically": "Prawidłowo! Ustawa zalicza utratę obywatelstwa (lub cofnięcie zezwolenia na pobyt stały) do katalogu przyczyn wygaśnięcia PWZ.",
+                    "zostaje zawieszone na okres roku": "Błąd! Następuje wygaśnięcie aktu, nie zawieszenie.",
+                    "wymaga potwierdzenia przez Konsula": "Błąd! Decyzję o wykreśleniu podejmuje samorząd na podstawie faktów prawnych."
+                }
+            },
+            {
+                id: 27,
+                question: "Podstawową i najwyższą formą kształcenia podyplomowego pielęgniarek trwającą od 15 do 20 miesięcy jest:",
+                correct: "Specjalizacja",
+                options: ["Kurs kwalifikacyjny", "Kurs specjalistyczny", "Specjalizacja"],
+                explanations: {
+                    "Kurs kwalifikacyjny": "Błąd! Kurs kwalifikacyjny trwa maksymalnie 6 miesięcy.",
+                    "Kurs specjalistyczny": "Błąd! Kurs specjalistyczny trwa maksymalnie 3 miesiące.",
+                    "Specjalizacja": "Prawidłowo! Specjalizacja służy uzyskaniu specjalistycznej wiedzy i trwa od 15 do 20 miesięcy, kończąc się egzaminem państwowym (PES)."
+                }
+            },
+            {
+                id: 28,
+                question: "Aby przystąpić do specjalizacji, pielęgniarka musi przepracować w zawodzie co najmniej:",
+                correct: "2 lata w ciągu ostatnich 5 lat",
+                options: ["6 miesięcy", "1 rok", "2 lata w ciągu ostatnich 5 lat"],
+                explanations: {
+                    "6 miesięcy": "Błąd! Staż 6-miesięczny uprawnia do kursu kwalifikacyjnego.",
+                    "1 rok": "Błąd! Za krótki okres wymagany do specjalizacji.",
+                    "2 lata w ciągu ostatnich 5 lat": "Prawidłowo! To ustawowe kryterium stażowe dla dopuszczenia do specjalizacji."
+                }
+            },
+            {
+                id: 29,
+                question: "Państwowy Egzamin Specjalizacyjny (PES) dla pielęgniarek organizowany jest w formie pisemnej:",
+                correct: "2 razy do roku",
+                options: ["1 raz w roku", "2 razy do roku", "co 4 lata razem z kadencją izb"],
+                explanations: {
+                    "1 raz w roku": "Błąd! Egzaminy odbywają się w sesjach (wiosennej i jesiennej).",
+                    "2 razy do roku": "Prawidłowo! Egzamin PES przeprowadzany jest dwa razy w roku.",
+                    "co 4 lata razem z kadencją izb": "Błąd! Mylisz egzaminy edukacyjne z wyborami samorządowymi."
+                }
+            },
+            {
+                id: 30,
+                question: "Kurs podyplomowy mający na celu uzyskanie wiedzy do udzielania świadczeń w zakresie danej dziedziny, trwający maksymalnie 6 miesięcy to:",
+                correct: "kurs kwalifikacyjny",
+                options: ["kurs kwalifikacyjny", "kurs specjalistyczny", "kurs dokształcający"],
+                explanations: {
+                    "kurs kwalifikacyjny": "Prawidłowo! Cel i czas trwania (max 6 m-cy) definiują właśnie kurs kwalifikacyjny.",
+                    "kurs specjalistyczny": "Błąd! Kurs specjalistyczny trwa do 3 miesięcy i uczy konkretnych pojedynczych czynności.",
+                    "kurs dokształcający": "Błąd! Kurs dokształcający służy wyłącznie pogłębieniu i aktualizacji wiedzy."
+                }
+            },
+            {
+                id: 31,
+                question: "Aby przystąpić do kursu kwalifikacyjnego, wymagany staż pracy w zawodzie wynosi minimum:",
+                correct: "6 miesięcy",
+                options: ["6 miesięcy", "1 rok", "2 lata"],
+                explanations: {
+                    "6 miesięcy": "Prawidłowo! Ustawa wymaga co najmniej 6-miesięcznej pracy w zawodzie przed kursem kwalifikacyjnym.",
+                    "1 rok": "Błąd! 6 miesięcy wystarczy.",
+                    "2 lata": "Błąd! 2 lata dotyczą szkolenia specjalizacyjnego."
+                }
+            },
+            {
+                id: 32,
+                question: "Centralny Rejestr Pielęgniarek i Położnych (CRPIP) prowadzony jest w formie elektronicznej przez:",
+                correct: "Naczelną Radę Pielęgniarek i Położnych",
+                options: ["Ministra Zdrowia", "Naczelną Radę Pielęgniarek i Położnych", "Wojewodę właściwego dla siedziby izby"],
+                explanations: {
+                    "Minister Zdrowia": "Błąd! Ministerstwo ma wgląd, ale prowadzenie rejestru centralnego powierzono organowi krajowemu samorządu.",
+                    "Naczelną Radę Pielęgniarek i Położnych": "Prawidłowo! NRPiP prowadzi rejestr centralny, agregując dane z rejestrów okręgowych.",
+                    "Wojewodę właściwego...": "Błąd! Wojewoda prowadzi rejestr podmiotów wykonujących działalność leczniczą (RPWDL), a nie rejestr personelu."
+                }
+            },
+            {
+                id: 33,
+                question: "Pielęgniarka wpisana do rejestru ma obowiązek zawiadomić okręgową radę o zmianie danych w terminie:",
+                correct: "14 dni od zaistnienia zmiany",
+                options: ["7 dni", "14 dni od zaistnienia zmiany", "30 dni"],
+                explanations: {
+                    "7 dni": "Błąd! Termin jest nieco dłuższy i wynosi dwa tygodnie.",
+                    "14 dni od zaistnienia zmiany": "Prawidłowo! Ustawa nakłada rygor 14 dni na zgłoszenie wszelkich zmian danych objętych rejestrem.",
+                    "30 dni": "Błąd! Miesiąc to za długo, rejestry wymagają szybszej aktualizacji."
+                }
+            },
+            {
+                id: 34,
+                question: "Uchwałę o zawieszeniu PWZ z powodów zdrowotnych podejmuje okręgowa rada na podstawie orzeczenia:",
+                correct: "powołanej przez siebie komisji lekarskiej",
+                options: ["lekarza orzecznika ZUS", "powołanej przez siebie komisji lekarskiej", "lekarza psychiatry wyznaczonego przez prokuratora"],
+                explanations: {
+                    "lekarza orzecznika ZUS": "Błąd! Orzeczenia ZUS dotyczą świadczeń rentowych/chorobowych, samorząd opiera się na własnej procedurze weryfikacji zdolności zawodowej.",
+                    "powołanej przez siebie komisji lekarskiej": "Prawidłowo! To komisja lekarska powołana przez ORP wydaje wiążące dla rady orzeczenie medyczne.",
+                    "lekarza psychiatry wyznaczonego...": "Błąd! Prokurator działa w procedurze karnej, a to jest postępowanie administracyjno-samorządowe."
+                }
+            },
+            {
+                id: 35,
+                question: "Od uchwały ORP o zawieszeniu PWZ z powodów zdrowotnych przysługuje odwołanie w terminie:",
+                correct: "14 dni od otrzymania uchwały",
+                options: ["7 dni", "14 dni od otrzymania uchwały", "3 miesięcy"],
+                explanations: {
+                    "7 dni": "Błąd! Standardowy termin odwoławczy w procedurach samorządowych to 14 dni.",
+                    "14 dni od otrzymania uchwały": "Prawidłowo! Pielęgniarce przysługuje prawo wniesienia odwołania do Naczelnej Rady w terminie 14 dni.",
+                    "3 miesięcy": "Błąd! Zbyt długi termin, zawieszenie wymaga szybkiej ścieżki weryfikacji."
+                }
+            },
+            {
+                id: 36,
+                question: "Czy odmowa zmiany formy zatrudnienia (np. z etatu na kontrakt) może stanowić dla szpitala powód do wypowiedzenia umowy o pracę?",
+                correct: "nie, zakaz wypowiedzenia z tego powodu jest bezwzględny",
+                options: ["tak, dyrektor ma prawo zwolnić pracownika odmawiającego przejścia na samozatrudnienie", "nie, zakaz wypowiedzenia z tego powodu jest bezwzględny", "tak, ale tylko za zgodą związków zawodowych"],
+                explanations: {
+                    "tak, dyrektor ma prawo...": "Błąd! Ustawa wprost chroni stabilność zatrudnienia pracowniczego w tym aspekcie.",
+                    "nie, zakaz wypowiedzenia z tego powodu jest bezwzględny": "Prawidłowo! Odmowa zmiany formy wykonywania zawodu nie może stanowić przyczyny uzasadniającej wypowiedzenie stosunku pracy.",
+                    "tak, ale tylko za zgodą związków zawodowych": "Błąd! Żadna zgoda nie legalizuje zwolnienia opartego na tej przesłance."
+                }
+            },
+            {
+                id: 37,
+                question: "Norma dobowa czasu pracy pielęgniarki zatrudnionej na umowę o pracę w podmiocie leczniczym wynosi:",
+                correct: "7 godzin 35 minut",
+                options: ["7 godzin 35 minut", "8 godzin", "12 godzin"],
+                explanations: {
+                    "7 godzin 35 minut": "Prawidłowo! Zgodnie z ustawą o działalności leczniczej, norma dobowa personelu medycznego wynosi 7h 35min.",
+                    "8 godzin": "Błąd! 8 godzin to standardowa norma z Kodeksu Pracy dla zawodów niemedycznych.",
+                    "12 godzin": "Błąd! 12 godzin to system równoważny (maksymalny wymiar dyżurowy), a nie podstawowa norma dobowa."
+                }
+            },
+            {
+                id: 38,
+                question: "Do czasu pracy pracownika medycznego wliczany jest:",
+                correct: "dyżur medyczny, w którym pracownik pozostaje na terenie szpitala",
+                options: ["czas dojazdu z domu do szpitala", "czas spędzony na zewnętrznych kursach szkoleniowych", "dyżur medyczny, w którym pracownik pozostaje na terenie szpitala"],
+                explanations: {
+                    "czas dojazdu z domu do szpitala": "Błąd! Dojazd nie jest wliczany do czasu pracy (chyba że to podróż służbowa).",
+                    "czas spędzony na zewnętrznych kursach szkoleniowych": "Błąd! Wykład wprost wyklucza kursy szkoleniowe z czasu pracy zaliczanego przez pracodawcę.",
+                    "dyżur medyczny, w którym pracownik pozostaje na terenie szpitala": "Prawidłowo! Zgodnie z orzecznictwem TSUE (wyrok Jaeger C-151/02), czas dyżuru na terenie placówki to w całości czas pracy."
+                }
+            },
+            {
+                id: 39,
+                question: "Minimalny odpoczynek dobowy zagwarantowany pracownikowi wynosi bezwzględnie:",
+                correct: "11 godzin na dobę",
+                options: ["8 godzin na dobę", "11 godzin na dobę", "24 godziny po każdym dyżurze"],
+                explanations: {
+                    "8 godzin na dobę": "Błąd! Zbyt krótki odpoczynek, naruszający normy unijne i krajowe.",
+                    "11 godzin na dobę": "Prawidłowo! Kodeks Pracy i ustawa o działalności leczniczej gwarantują minimum 11 godzin nieprzerwanego odpoczynku w każdej dobie.",
+                    "24 godziny po każdym dyżurze": "Błąd! Taki odpoczynek może wynikać z grafiku, ale norma minimalna to 11 godzin."
+                }
+            },
+            {
+                id: 40,
+                question: "Dodatek za wysługę lat dla pracowników podmiotów leczniczych przyznawany jest po 5 latach pracy i wzrasta maksymalnie do:",
+                correct: "20% wynagrodzenia zasadniczego",
+                options: ["10%", "20% wynagrodzenia zasadniczego", "30% po 40 latach pracy"],
+                explanations: {
+                    "10%": "Błąd! Maksymalna granica ustawowa jest wyższa.",
+                    "20% wynagrodzenia zasadniczego": "Prawidłowo! Dodatek za wysługę lat rośnie o 1% za każdy rok pracy, aż do osiągnięcia limitu 20%.",
+                    "30% po 40 latach pracy": "Błąd! Limit 20% jest nieprzekraczalny w ramach tego dodatku."
+                }
+            }
+        ];
+
+        // Połącz i posortuj bazy pytań
+        const fullQuizData = [...quizData, ...missingQuestions].sort((a, b) => a.id - b.id);
+        const userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            fullQuizData.forEach((q) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-300";
+                qDiv.id = `q-card-${q.id}`;
+
+                let optionsHTML = '';
+                q.options.forEach(opt => {
+                    optionsHTML += `
+                        <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors relative group">
+                            <input type="radio" name="q-${q.id}" value="${opt.replace(/"/g, '&quot;')}" 
+                                   onclick="selectAnswer(${q.id}, this.value)" 
+                                   class="mt-1 h-4 w-4 text-teal-600 border-slate-300 focus:ring-teal-500">
+                            <span class="text-sm font-medium text-slate-700 leading-tight">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <div class="p-4 border-b border-slate-100 bg-slate-50/50">
+                        <h3 class="text-sm md:text-base font-bold text-slate-900 leading-snug">${q.id}. ${q.question}</h3>
+                    </div>
+                    <div class="p-4 space-y-2" id="options-container-${q.id}">
+                        ${optionsHTML}
+                    </div>
+                    <div class="hidden px-4 py-3 bg-slate-50 border-t border-slate-100 flex flex-col gap-0.5 text-xs md:text-sm" id="feedback-${q.id}">
+                    </div>
+                `;
+                container.appendChild(qDiv);
+            });
+            updateStats();
+        }
+
+        function selectAnswer(questionId, selectedValue) {
+            userAnswers[questionId] = selectedValue;
+            
+            const question = fullQuizData.find(q => q.id === questionId);
+            const isCorrect = (selectedValue === question.correct);
+
+            const card = document.getElementById(`q-card-${questionId}`);
+            if (isCorrect) {
+                card.className = "bg-white rounded-xl shadow-md border-l-4 border-l-emerald-500 border-slate-200 overflow-hidden transition-all duration-300";
+            } else {
+                card.className = "bg-white rounded-xl shadow-md border-l-4 border-l-rose-500 border-slate-200 overflow-hidden transition-all duration-300";
+            }
+
+            const feedbackArea = document.getElementById(`feedback-${questionId}`);
+            feedbackArea.className = `px-4 py-3 border-t border-slate-100 flex flex-col text-xs md:text-sm ${isCorrect ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`;
+            
+            const statusText = isCorrect 
+                ? `<span class="font-bold">✓ Prawidłowo!</span>` 
+                : `<span class="font-bold">✗ Odpowiedź błędna. Poprawna to: <u>${question.correct}</u></span>`;
+            
+            const explanationText = `<p class="mt-1 text-slate-600 italic bg-white/80 p-2 rounded border border-slate-200/50">${question.explanations[selectedValue]}</p>`;
+            
+            feedbackArea.innerHTML = statusText + explanationText;
+            feedbackArea.style.display = 'flex';
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const answeredCount = Object.keys(userAnswers).length;
+            let correctCount = 0;
+
+            fullQuizData.forEach(q => {
+                if (userAnswers[q.id] === q.correct) {
+                    correctCount++;
+                }
+            });
+
+            document.getElementById('stats-counter').innerText = `Rozwiązano: ${answeredCount} z ${fullQuizData.length} pytań`;
+            document.getElementById('score-display').innerText = `${correctCount} / ${fullQuizData.length}`;
+            
+            const percentage = Math.round((answeredCount / fullQuizData.length) * 100) || 0;
+            const scorePercentage = Math.round((correctCount / fullQuizData.length) * 100) || 0;
+            document.getElementById('percent-display').innerText = `Postęp: ${percentage}% (Wynik: ${scorePercentage}%)`;
+        }
+
+        function showAllCorrectAnswers() {
+            fullQuizData.forEach(q => {
+                const feedbackArea = document.getElementById(`feedback-${q.id}`);
+                feedbackArea.className = "px-4 py-2 border-t border-slate-100 flex flex-col text-xs bg-emerald-50 text-emerald-800";
+                feedbackArea.innerHTML = `<span class="font-bold">Poprawna odpowiedź: <u>${q.correct}</u></span>`;
+                feedbackArea.style.display = 'flex';
+                
+                const card = document.getElementById(`q-card-${q.id}`);
+                card.className = "bg-white rounded-xl shadow-md border-l-4 border-l-emerald-500 border-slate-200 overflow-hidden transition-all duration-300";
+            });
+        }
+
+        function resetTest() {
+            for (let key in userAnswers) {
+                delete userAnswers[key];
+            }
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = function() {
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
